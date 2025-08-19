@@ -1,16 +1,23 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { addBook } from "../Slice/bookSlice";
-import { toast } from "react-toastify";
-import { ToastContainer } from "react-toastify";
+import { useState, useEffect } from "react";
 import React from "react";
+import { toast } from "react-toastify";
 
-
-export default function BookModal({ isOpen, onClose }) {
-  const dispatch = useDispatch();
+export default function BookModal({ isOpen, onClose, book, onSave }) {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [year, setYear] = useState("");
+
+  useEffect(() => {
+    if (book) {
+      setTitle(book.title);
+      setAuthor(book.author);
+      setYear(book.year);
+    } else {
+      setTitle("");
+      setAuthor("");
+      setYear("");
+    }
+  }, [book]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,13 +26,10 @@ export default function BookModal({ isOpen, onClose }) {
       return;
     }
 
-    dispatch(addBook({ title, author, year }));
-    toast.success(" Book added successfully!");
-
+    onSave({ title, author, year });
     setTitle("");
     setAuthor("");
     setYear("");
-    onClose();
   };
 
   if (!isOpen) return null;
@@ -33,7 +37,9 @@ export default function BookModal({ isOpen, onClose }) {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-40">
       <div className="bg-white rounded-lg shadow-lg p-6 w-96">
-        <h2 className="text-xl font-bold mb-4">Add a New Book</h2>
+        <h2 className="text-xl font-bold mb-4">
+          {book ? "Update Book" : "Add a New Book"}
+        </h2>
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
             type="text"
@@ -68,7 +74,7 @@ export default function BookModal({ isOpen, onClose }) {
               type="submit"
               className="px-4 py-2 bg-blue-600 text-white rounded"
             >
-              Add
+              {book ? "Update" : "Add"}
             </button>
           </div>
         </form>

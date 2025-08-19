@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import BookModal from "./BookModal";
-import { deleteBook, addBook, searchBooksAPI } from "../Slice/bookSlice";
+import { deleteBook, addBook, updateBook, searchBooksAPI } from "../Slice/bookSlice";
 import { logout } from "../Slice/authSlice";
 import { toast } from "react-toastify";
-import React from "react";
 import { useNavigate } from "react-router-dom";
-
+import React from "react";
 export default function Dashboard() {
   const books = useSelector((state) => state.books.books);
   const searchResults = useSelector((state) => state.books.searchResults);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingBook, setEditingBook] = useState(null);
   const [query, setQuery] = useState("");
 
   const handleDelete = (id) => {
@@ -25,14 +26,26 @@ export default function Dashboard() {
   };
 
   const handleSave = (book) => {
-    dispatch(
-      addBook({
-        title: book.volumeInfo.title,
-        author: book.volumeInfo.authors?.[0] || "Unknown",
-        year: new Date(book.volumeInfo.publishedDate || "2000").getFullYear(),
-      })
-    );
-    toast.success("Book added successfully!");
+    if (editingBook) {
+      dispatch(updateBook({ id: editingBook.id, ...book }));
+      toast.success("Book updated successfully!");
+      setEditingBook(null);
+    } else {
+      dispatch(
+        addBook({
+          title: book.volumeInfo.title,
+          author: book.volumeInfo.authors?.[0] || "Unknown",
+          year: new Date(book.volumeInfo.publishedDate || "2000").getFullYear(),
+        })
+      );
+      toast.success("Book added successfully!");
+    }
+    setIsModalOpen(false);
+  };
+
+  const handleEdit = (book) => {
+    setEditingBook(book);
+    setIsModalOpen(true);
   };
 
   const handleLogout = () => {
@@ -112,7 +125,13 @@ export default function Dashboard() {
                 <td className="px-4 py-2">{book.title}</td>
                 <td className="px-4 py-2">{book.author}</td>
                 <td className="px-4 py-2">{book.year}</td>
-                <td className="px-4 py-2">
+                <td className="px-4 py-2 flex gap-2">
+                  <button
+                    onClick={() => handleEdit(book)}
+                    className="px-3 py-1 bg-yellow-500 text-white rounded"
+                  >
+                    Update
+                  </button>
                   <button
                     onClick={() => handleDelete(book.id)}
                     className="px-3 py-1 bg-red-500 text-white rounded"
@@ -133,7 +152,15 @@ export default function Dashboard() {
         </table>
       </div>
 
-      <BookModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <BookModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingBook(null);
+        }}
+        book={editingBook} 
+        onSave={handleSave}
+      />
     </div>
   );
 }
