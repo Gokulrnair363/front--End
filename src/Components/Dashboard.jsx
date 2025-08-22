@@ -26,6 +26,8 @@ export default function Dashboard() {
   };
 
   const handleSave = (book) => {
+  console.log(book);
+  
     if (editingBook) {
       dispatch(updateBook({ id: editingBook.id, ...book }));
       toast.success("Book updated successfully!");
@@ -33,9 +35,9 @@ export default function Dashboard() {
     } else {
       dispatch(
         addBook({
-          title: book.volumeInfo.title,
-          author: book.volumeInfo.authors?.[0] || "Unknown",
-          year: new Date(book.volumeInfo.publishedDate || "2000").getFullYear(),
+          title: book.title,
+          author: book.authors?.[0] || "Unknown",
+          year:(book.year || "2000"),
         })
       );
       toast.success("Book added successfully!");
